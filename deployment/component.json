@@ -1,0 +1,5 @@
+{
+  "kind": "plugins",
+  "slug": "soran-login-panel",
+  "entrypoint": "kadec-mobile-login.php"
+}
