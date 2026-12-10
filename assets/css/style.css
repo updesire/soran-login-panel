@@ -563,3 +563,21 @@ body.kml-hide-header-footer.woocommerce-checkout:not(.logged-in) .site-content{
 /* Phone digits are grouped visually; requests use the unformatted mobile number. */
 .kml-box input.kml-mobile { direction: ltr; text-align: center; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
 .kml-box input.kml-mobile::placeholder { direction: ltr; text-align: center; letter-spacing: .06em; }
+/* OTP response states: only a successful server response starts the celebration. */
+.kml-otp-success[hidden]{display:none!important}
+.kml-otp-success{display:grid;justify-items:center;gap:12px;padding:22px 0;color:#145d47;text-align:center}
+.kml-otp-success strong{font-size:1.15rem;line-height:1.6}
+.kml-otp-success__seal{position:relative;display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#e8f7ee;color:#16744e;box-shadow:0 0 0 8px #ffffff50}
+.kml-otp-success__seal svg{width:58px;height:58px;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.kml-otp-success__seal path{stroke-dasharray:45;stroke-dashoffset:45;animation:kml-check-draw .45s .55s ease forwards}
+.kml-otp-approved .kml-step-code{pointer-events:none;overflow:hidden;animation:kml-code-fold .5s ease both}
+.kml-otp-approved .kml-otp-success{animation:kml-success-reveal .55s .35s cubic-bezier(.16,1,.3,1) both}
+.kml-otp-approved .kml-otp-success__seal:after{content:"";position:absolute;inset:-8px;border:2px solid #dcb131;border-radius:50%;animation:kml-success-ring .8s .45s ease-out both}
+.kml-otp-error .kml-otp-boxes{animation:kml-code-shake .35s ease}
+.kml-box.kml-otp-error .kml-otp-box{border-color:#c6344b!important;background:#fff0f2!important;color:#a21c35!important;box-shadow:0 0 0 2px #c6344b18!important}
+@keyframes kml-code-shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@keyframes kml-code-fold{0%{max-height:420px;opacity:1;transform:scale(1)}65%{opacity:0;transform:scale(.82) translateY(-12px)}100%{max-height:0;opacity:0;transform:scale(.82);margin:0;padding:0}}
+@keyframes kml-success-reveal{from{opacity:0;transform:translateY(14px) scale(.8)}to{opacity:1;transform:none}}
+@keyframes kml-check-draw{to{stroke-dashoffset:0}}
+@keyframes kml-success-ring{from{opacity:1;transform:scale(.75)}to{opacity:0;transform:scale(1.6)}}
+@media(prefers-reduced-motion:reduce){.kml-otp-approved .kml-step-code{display:none!important}.kml-otp-approved .kml-otp-success,.kml-otp-success__seal path,.kml-otp-error .kml-otp-boxes{animation:none!important;opacity:1;transform:none;stroke-dashoffset:0}.kml-otp-success__seal:after{display:none}}

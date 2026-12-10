@@ -3,7 +3,7 @@
  * Plugin Name: لاگین سوران
  * Plugin URI: https://rocketzi.com
  * Description: تنظیمات ورود و ثبت‌نام موبایلی مخصوص ووکامرس و قالب Woodmart.
- * Version: 1.6.6
+ * Version: 1.6.7
  * Author: Soran
  * Text Domain: kadec-mobile-login
  */
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) exit;
 final class KADEC_Mobile_Login {
     const OPTION = 'kml_options';
     const NONCE  = 'kml_nonce';
-    const VERSION = '1.6.6';
+    const VERSION = '1.6.7';
 
     /** @var array|null Runtime cache for plugin options to avoid repeated wp_parse_args/defaults calls. */
     private $options_cache = null;
@@ -1160,7 +1160,7 @@ final class KADEC_Mobile_Login {
                 <p>شماره موبایل خود را وارد کنید تا کد تأیید برایتان پیامک شود.</p>
                 <div class="kml-step kml-step-mobile">
                     <label for="<?php echo esc_attr($mobile_id); ?>">شماره موبایل</label>
-                    <input id="<?php echo esc_attr($mobile_id); ?>" type="tel" class="kml-mobile" placeholder="0912 345 6789" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="18">
+                    <input id="<?php echo esc_attr($mobile_id); ?>" type="tel" class="kml-mobile" placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="18">
                     <button type="button" class="button kml-send">ارسال کد تایید</button>
                     <button type="button" class="kml-forgot-link">رمز عبور را فراموش کرده‌اید؟ ورود با کد پیامکی</button>
                 </div>
@@ -1192,6 +1192,7 @@ final class KADEC_Mobile_Login {
                     <input id="<?php echo esc_attr($email_id); ?>" type="email" class="kml-email" placeholder="example@email.com" autocomplete="email">
                     <button type="button" class="button kml-save-profile">ذخیره و ادامه</button>
                 </div>
+                <div class="kml-otp-success" role="status" aria-live="polite" hidden><span class="kml-otp-success__seal" aria-hidden="true"><svg viewBox="0 0 52 52" fill="none"><circle cx="26" cy="26" r="23"/><path d="m15 26 8 8 15-16"/></svg></span><strong>کد تأیید شد</strong></div>
                 <div class="kml-message" role="status" aria-live="polite"></div>
             </div>
         </div>

@@ -62,6 +62,7 @@ jQuery(function($){
     setTimeout(function(){ box.find('.kml-otp-real').trigger('focus'); }, 80);
   }
   function showOtpOnly(box){
+    clearOtpState(box);
     var entered = box.find('.kml-mobile').val();
     box.find('.kml-masked-mobile').text(maskMobile(entered));
     box.find('.kml-mobile-confirm').show();
@@ -76,7 +77,8 @@ jQuery(function($){
   }
   function resetToMobile(box){
     if(webOtpAbort){ try{ webOtpAbort.abort(); }catch(e){} }
-    box.data('kml-verifying', false);
+    clearOtpState(box);
+    setOtpBusy(box,false);
     box.find('.kml-code').val('');
     box.find('.kml-step-code,.kml-profile-step').slideUp(120);
     box.find('.kml-step-mobile').slideDown(150, function(){ box.find('.kml-mobile').trigger('focus'); });
@@ -86,48 +88,79 @@ jQuery(function($){
     var sec = parseInt(KML.resend_wait || 120, 10);
     var btn = box.find('.kml-resend'), label = box.find('.kml-countdown');
     if(box.data('kml-countdown-timer')) clearInterval(box.data('kml-countdown-timer'));
+    box.data('kml-countdown-active',true);
     btn.prop('disabled', true);
     var t = setInterval(function(){
       var m = Math.floor(sec/60), r = sec % 60;
       label.text('ارسال مجدد تا ' + String(m).padStart(2,'0') + ':' + String(r).padStart(2,'0'));
       sec--;
-      if(sec < 0){ clearInterval(t); label.text(''); btn.prop('disabled', false); }
+      if(sec < 0){ clearInterval(t); label.text(''); box.data('kml-countdown-active',false); btn.prop('disabled', !!box.data('kml-verifying')); }
     },1000);
     box.data('kml-countdown-timer', t);
   }
 
+  function clearOtpState(box){
+    box.removeClass('kml-otp-error kml-otp-approved');
+    box.find('.kml-code').attr('aria-invalid','false');
+    box.find('.kml-otp-success').prop('hidden',true);
+  }
+  function setOtpBusy(box, busy){
+    box.data('kml-verifying',busy);
+    box.find('.kml-code').prop('readOnly',busy);
+    box.find('.kml-verify,.kml-change-mobile').prop('disabled',busy);
+    box.find('.kml-verify').toggleClass('is-loading',busy);
+    // The countdown continues to own the resend cooldown after verification fails.
+    box.find('.kml-resend').prop('disabled',busy || !!box.data('kml-countdown-active'));
+  }
+  function otpRejected(box, text){
+    setOtpBusy(box,false);
+    box.addClass('kml-otp-error');
+    box.find('.kml-code').attr('aria-invalid','true');
+    msg(box,text,false);
+    var input=box.find('.kml-code')[0];
+    if(input){ input.focus(); input.select(); }
+  }
+  function otpApproved(box, data){
+    if(webOtpAbort){ try{ webOtpAbort.abort(); }catch(e){} }
+    clearInterval(box.data('kml-countdown-timer'));
+    box.data('kml-countdown-active',false);
+    box.find('.kml-message').empty().removeClass('ok err');
+    box.find('.kml-code').trigger('blur');
+    box.addClass('kml-otp-approved');
+    box.find('.kml-otp-success').prop('hidden',false);
+    var reduced=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(function(){
+      if(data.profile_nonce){ KML.profile_nonce=data.profile_nonce; }
+      if(data.profile_token){ KML.profile_token=data.profile_token; }
+      if(data.needs_profile){
+        box.find('.kml-step-mobile,.kml-step-code').hide();
+        box.find('.kml-otp-success').prop('hidden',true);
+        box.find('.kml-profile-step').slideDown(reduced ? 0 : 150);
+        box.find('.kml-first-name').trigger('focus');
+        return;
+      }
+      window.location.href=data.redirect || window.location.href;
+    },reduced ? 450 : 1450);
+  }
   function verifyOtp(box){
     if(box.data('kml-verifying')) return;
     var mobile=normalizeDigits(box.find('.kml-mobile').val()), code=normalizeDigits(box.find('.kml-code').val());
-    if(code.length < codeLength()) return;
-    box.data('kml-verifying', true);
-    box.find('.kml-verify').prop('disabled', true).addClass('is-loading');
-    msg(box,'در حال ورود خودکار...',true);
+    if(code.length !== codeLength()) return;
+    clearOtpState(box);
+    setOtpBusy(box,true);
+    msg(box,'در حال بررسی کد…',true);
     $.post(KML.ajaxurl,{action:'kml_verify_otp',nonce:KML.nonce,mobile:mobile,code:code,redirect:box.data('redirect')||window.location.href},function(r){
-      if(r.success){
-        msg(box,r.data.message,true);
-        if(r.data.profile_nonce){ KML.profile_nonce = r.data.profile_nonce; }
-        if(r.data.profile_token){ KML.profile_token = r.data.profile_token; }
-        if(r.data.needs_profile){
-          box.find('.kml-step-mobile,.kml-step-code').slideUp(120);
-          box.find('.kml-profile-step').slideDown(150);
-          return;
-        }
-        window.location.href = r.data.redirect || window.location.href;
-      }
+      if(r.success){ otpApproved(box,r.data || {}); }
       else {
-        box.data('kml-verifying', false);
-        box.find('.kml-verify').prop('disabled', false).removeClass('is-loading');
-        msg(box,(r.data&&r.data.message)?r.data.message:'کد تایید صحیح نیست',false);
+        otpRejected(box,(r.data&&r.data.message)?r.data.message:'کد تأیید صحیح نیست');
         if(r.data && r.data.code === 'need_mobile_new'){
-          box.find('.kml-mobile').val('').attr('placeholder','0912 345 6789').focus();
-          box.find('.kml-step-code').slideUp(120);
-          box.find('.kml-step-mobile').slideDown(150);
+          resetToMobile(box);
+          box.find('.kml-mobile').val('').attr('placeholder','۰۹۱۲ ۳۴۵ ۶۷۸۹');
+          msg(box,r.data.message,false);
         }
       }
     }).fail(function(){
-      box.data('kml-verifying', false);
-      box.find('.kml-verify').prop('disabled', false).removeClass('is-loading');
+      setOtpBusy(box,false);
       msg(box,'خطا در ارتباط با سرور. لطفاً دوباره تلاش کنید.',false);
     });
   }
@@ -154,7 +187,10 @@ jQuery(function($){
   });
 
   var autoTimers = new WeakMap();
-  $(document).on('input paste keyup','.kml-otp-real',function(){
+  $(document).on('input','.kml-otp-real',function(){
+    if($(this).closest('.kml-box').data('kml-verifying')) return;
+    clearOtpState($(this).closest('.kml-box'));
+    clearTimeout(autoTimers.get(this));
     var input = this, box = $(input).closest('.kml-box'), val = syncOtpBoxes(input);
     if(val.length === codeLength()){
       clearTimeout(autoTimers.get(input));
@@ -177,6 +213,7 @@ jQuery(function($){
 
   $(document).on('click','.kml-send,.kml-resend',function(){
     var box=$(this).closest('.kml-box'), mobile=normalizeDigits(box.find('.kml-mobile').val());
+    if(box.data('kml-verifying')) return;
     if(!/^09[0-9]{9}$/.test(mobile)){ msg(box,'شماره موبایل ۱۱ رقمی را با ۰۹ وارد کنید.',false); box.find('.kml-mobile').focus(); return; }
     box.data('kml-verifying', false);
     box.find('.kml-verify').prop('disabled', false).removeClass('is-loading');
@@ -190,7 +227,7 @@ jQuery(function($){
       else {
         msg(box,(r.data&&r.data.message)?r.data.message:'خطا در ارسال کد',false);
         if(r.data && r.data.code === 'need_mobile_new'){
-          box.find('.kml-mobile').val('').attr('placeholder','0912 345 6789').focus();
+          box.find('.kml-mobile').val('').attr('placeholder','۰۹۱۲ ۳۴۵ ۶۷۸۹').focus();
           box.find('.kml-step-code').slideUp(120);
           box.find('.kml-step-mobile').slideDown(150);
         }
