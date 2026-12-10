@@ -1160,7 +1160,7 @@ final class KADEC_Mobile_Login {
                 <p><?php echo esc_html($o['checkout_desc']); ?></p>
                 <div class="kml-step kml-step-mobile">
                     <label for="<?php echo esc_attr($mobile_id); ?>">شماره موبایل، ایمیل یا نام کاربری</label>
-                    <input id="<?php echo esc_attr($mobile_id); ?>" type="text" class="kml-mobile" placeholder="09123456789 یا ایمیل / نام کاربری" inputmode="text" autocomplete="username">
+                    <input id="<?php echo esc_attr($mobile_id); ?>" type="text" class="kml-mobile" placeholder="09123456789 یا ایمیل / نام کاربری" inputmode="numeric" autocomplete="one-time-code">
                     <button type="button" class="button kml-send">ارسال کد تایید</button>
                     <button type="button" class="kml-forgot-link">رمز عبور را فراموش کرده‌اید؟ ورود با کد پیامکی</button>
                 </div>
