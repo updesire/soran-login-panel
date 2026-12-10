@@ -3,7 +3,7 @@
  * Plugin Name: لاگین سوران
  * Plugin URI: https://rocketzi.com
  * Description: تنظیمات ورود و ثبت‌نام موبایلی مخصوص ووکامرس و قالب Woodmart.
- * Version: 1.6.5
+ * Version: 1.6.6
  * Author: Soran
  * Text Domain: kadec-mobile-login
  */
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) exit;
 final class KADEC_Mobile_Login {
     const OPTION = 'kml_options';
     const NONCE  = 'kml_nonce';
-    const VERSION = '1.6.5';
+    const VERSION = '1.6.6';
 
     /** @var array|null Runtime cache for plugin options to avoid repeated wp_parse_args/defaults calls. */
     private $options_cache = null;
@@ -1156,11 +1156,11 @@ final class KADEC_Mobile_Login {
                     <span><?php echo esc_html($o['badge_text']); ?></span>
                 </div>
                 <div class="kml-icon-wrap" aria-hidden="true"><span class="kml-phone-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M9.5 5h5M11 18.5h2"/></svg></span></div>
-                <h1 class="kml-login-title"><?php echo esc_html($o['checkout_title']); ?></h1>
-                <p><?php echo esc_html($o['checkout_desc']); ?></p>
+                <h1 class="kml-login-title">ورود یا ثبت‌نام با موبایل</h1>
+                <p>شماره موبایل خود را وارد کنید تا کد تأیید برایتان پیامک شود.</p>
                 <div class="kml-step kml-step-mobile">
-                    <label for="<?php echo esc_attr($mobile_id); ?>">شماره موبایل، ایمیل یا نام کاربری</label>
-                    <input id="<?php echo esc_attr($mobile_id); ?>" type="text" class="kml-mobile" placeholder="09123456789 یا ایمیل / نام کاربری" inputmode="numeric" autocomplete="one-time-code">
+                    <label for="<?php echo esc_attr($mobile_id); ?>">شماره موبایل</label>
+                    <input id="<?php echo esc_attr($mobile_id); ?>" type="tel" class="kml-mobile" placeholder="0912 345 6789" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="18">
                     <button type="button" class="button kml-send">ارسال کد تایید</button>
                     <button type="button" class="kml-forgot-link">رمز عبور را فراموش کرده‌اید؟ ورود با کد پیامکی</button>
                 </div>

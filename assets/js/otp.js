@@ -6,6 +6,22 @@ jQuery(function($){
     var fa='۰۱۲۳۴۵۶۷۸۹', ar='٠١٢٣٤٥٦٧٨٩';
     return String(value || '').replace(/[۰-۹]/g,function(d){return fa.indexOf(d);}).replace(/[٠-٩]/g,function(d){return ar.indexOf(d);}).replace(/[^0-9]/g,'');
   }
+  function formatMobile(value){
+    var digits = normalizeDigits(value);
+    if(digits.indexOf('0098') === 0) digits = '0' + digits.slice(4);
+    else if(digits.indexOf('98') === 0 && digits.length === 12) digits = '0' + digits.slice(2);
+    digits = digits.slice(0,11);
+    return [digits.slice(0,4),digits.slice(4,7),digits.slice(7,11)].filter(Boolean).join(' ');
+  }
+  $(document).on('input','.kml-mobile',function(){
+    var before = this.value, position = this.selectionStart;
+    var count = normalizeDigits(before.slice(0,position == null ? before.length : position)).length;
+    this.value = formatMobile(before);
+    var next = 0, seen = 0;
+    while(next < this.value.length && seen < count){ if(/[0-9]/.test(this.value.charAt(next))) seen++; next++; }
+    if(position != null) this.setSelectionRange(next,next);
+  });
+  $('.kml-mobile').each(function(){ this.value = formatMobile(this.value); });
   function codeLength(){
     var n = parseInt((window.KML && KML.code_length) || 5, 10);
     if(!n || n < 4) n = 5;
@@ -82,7 +98,7 @@ jQuery(function($){
 
   function verifyOtp(box){
     if(box.data('kml-verifying')) return;
-    var mobile=box.find('.kml-mobile').val(), code=normalizeDigits(box.find('.kml-code').val());
+    var mobile=normalizeDigits(box.find('.kml-mobile').val()), code=normalizeDigits(box.find('.kml-code').val());
     if(code.length < codeLength()) return;
     box.data('kml-verifying', true);
     box.find('.kml-verify').prop('disabled', true).addClass('is-loading');
@@ -104,7 +120,7 @@ jQuery(function($){
         box.find('.kml-verify').prop('disabled', false).removeClass('is-loading');
         msg(box,(r.data&&r.data.message)?r.data.message:'کد تایید صحیح نیست',false);
         if(r.data && r.data.code === 'need_mobile_new'){
-          box.find('.kml-mobile').val('').attr('placeholder','شماره موبایل خود را وارد کنید').focus();
+          box.find('.kml-mobile').val('').attr('placeholder','0912 345 6789').focus();
           box.find('.kml-step-code').slideUp(120);
           box.find('.kml-step-mobile').slideDown(150);
         }
@@ -155,12 +171,13 @@ jQuery(function($){
 
   $(document).on('click','.kml-forgot-link',function(){
     var box=$(this).closest('.kml-box');
-    msg(box,'شماره موبایل، ایمیل یا نام کاربری قبلی خود را وارد کنید تا کد ورود پیامک شود.',true);
+    msg(box,'شماره موبایل خود را وارد کنید تا کد ورود برایتان پیامک شود.',true);
     box.find('.kml-mobile').focus();
   });
 
   $(document).on('click','.kml-send,.kml-resend',function(){
-    var box=$(this).closest('.kml-box'), mobile=box.find('.kml-mobile').val();
+    var box=$(this).closest('.kml-box'), mobile=normalizeDigits(box.find('.kml-mobile').val());
+    if(!/^09[0-9]{9}$/.test(mobile)){ msg(box,'شماره موبایل ۱۱ رقمی را با ۰۹ وارد کنید.',false); box.find('.kml-mobile').focus(); return; }
     box.data('kml-verifying', false);
     box.find('.kml-verify').prop('disabled', false).removeClass('is-loading');
     msg(box,'در حال ارسال کد...',true);
@@ -173,7 +190,7 @@ jQuery(function($){
       else {
         msg(box,(r.data&&r.data.message)?r.data.message:'خطا در ارسال کد',false);
         if(r.data && r.data.code === 'need_mobile_new'){
-          box.find('.kml-mobile').val('').attr('placeholder','شماره موبایل خود را وارد کنید').focus();
+          box.find('.kml-mobile').val('').attr('placeholder','0912 345 6789').focus();
           box.find('.kml-step-code').slideUp(120);
           box.find('.kml-step-mobile').slideDown(150);
         }

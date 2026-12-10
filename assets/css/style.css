@@ -559,3 +559,7 @@ body.kml-hide-header-footer.woocommerce-checkout:not(.logged-in) .site-content{
   .kml-mobile-confirm-check{width:31px;height:31px;border-radius:12px}
   .kml-change-mobile{padding:7px 9px;font-size:11px}
 }
+
+/* Phone digits are grouped visually; requests use the unformatted mobile number. */
+.kml-box input.kml-mobile { direction: ltr; text-align: center; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.kml-box input.kml-mobile::placeholder { direction: ltr; text-align: center; letter-spacing: .06em; }
